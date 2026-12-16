@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Publish the public frontend only, without dotenv or the Flask runtime.
+out_dir=dist/figma-public
+npm run build -- --config .figma/make/vite.config.mjs --configLoader runner --outDir "$out_dir"
+[[ -f "$out_dir/index.html" ]] || {
+  echo "Expected the public site build at $out_dir/index.html" >&2
+  exit 1
+}
+exec figma make deploy --build-dir "$out_dir"
